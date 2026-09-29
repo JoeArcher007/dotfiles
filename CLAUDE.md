@@ -12,7 +12,7 @@ Joe Archer's personal dotfiles, managed with [GNU Stow](https://www.gnu.org/soft
 - `vim/` — stow package for `.vimrc`
 - `senpai/` — stow package for the senpai IRC client: `.config/senpai/senpai.scfg`
 - `foot/` — stow package for the foot terminal: `.config/foot/foot.ini`
-- `git/` — stow package for git settings shared by every host: `.config/git/config` (the commit identity). Not `~/.gitconfig`: that stays a real per-host file (trunks keeps its credential helper there), git reads it after the XDG file so it overrides, and `install.sh` creates it empty if missing so `git config --global` never writes through the symlink into this repo
+- `git/` — stow package for git settings shared by every host: `.config/git/config` (commit identity, `init.defaultBranch`, `core.editor`). Not `~/.gitconfig`: that stays a real per-host file (trunks keeps its credential helper there), git reads it after the XDG file so it overrides, and `install.sh` creates it empty if missing so `git config --global` never writes through the symlink into this repo
 - `install.sh` — the current installer (stow-based)
 - `check-contrast.py` — verifies foot's ANSI palettes still meet WCAG AAA (see below)
 - `.stowrc` — default stow flags (`--target=$HOME --verbose=2`)

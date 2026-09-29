@@ -12,3 +12,11 @@
 [user]
 	name = Joe Archer
 	email = joe.archer007@gmail.com
+
+[init]
+	defaultBranch = main
+
+# The same as EDITOR in .bashrc, but git reads this even where .bashrc isn't
+# (`ssh host git ...`, `sudo -u joe git ...`).
+[core]
+	editor = vim
