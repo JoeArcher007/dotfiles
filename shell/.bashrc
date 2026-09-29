@@ -312,10 +312,15 @@ if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init bash)"
 fi
 
-# SSH agent for Ansible work: load the android16 key via keychain. Guarded on
-# both keychain being installed and the key existing, so shells on hosts that
-# have neither stay error-free. keychain reuses a running agent, so re-running
-# this per shell is cheap.
-if command -v keychain >/dev/null 2>&1 && [ -f ~/.ssh/android16 ]; then
-    eval "$(keychain --eval --quiet ~/.ssh/android16)"
-fi
+# SSH agent via keychain, for the per-host keys: android16 for Ansible work on
+# popo, roshi_ed25519 for Claude Code's pushes on roshi. Each key exists only on
+# its own host, so every other shell loads nothing. Guarded on both keychain
+# being installed and the key existing, so shells on hosts that have neither
+# stay error-free. keychain reuses a running agent, so re-running this per shell
+# is cheap; the first shell after a boot asks for the passphrase.
+for key in ~/.ssh/android16 ~/.ssh/roshi_ed25519; do
+    if command -v keychain >/dev/null 2>&1 && [ -f "$key" ]; then
+        eval "$(keychain --eval --quiet "$key")"
+    fi
+done
+unset key
