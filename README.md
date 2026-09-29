@@ -29,6 +29,7 @@ Stow behaviour is pinned in [`.stowrc`](.stowrc):
 | `senpai/` | `~/.config/senpai/` | Config for the [senpai](https://sr.ht/~taiite/senpai/) IRC client (`senpai.scfg`) |
 | `foot/` | `~/.config/foot/` | Config for the [foot](https://codeberg.org/dnkl/foot) terminal (`foot.ini`), with tuned light/dark themes |
 | `tmux/` | `~/.config/tmux/` | Config for the [tmux](https://github.com/tmux/tmux) terminal multiplexer (`tmux.conf`) |
+| `git/` | `~/.config/git/` | Git settings shared by every host (`config`): the commit identity. Per-host settings go in `~/.gitconfig`, which git reads afterwards and which the installer creates empty if missing |
 
 Supporting files: [`install.sh`](install.sh) (the installer), [`.stowrc`](.stowrc)
 (Stow defaults), and `.gitignore` (keeps editor swap files and machine-local
@@ -93,7 +94,7 @@ Run as a normal user, it stows only into your `$HOME` and prints the exact
 ## Adding a package
 
 1. Create a new top-level directory whose internal structure mirrors `$HOME`
-   (e.g. `git/.gitconfig`, or `tmux/.config/tmux/tmux.conf`).
+   (e.g. `vim/.vimrc`, or `tmux/.config/tmux/tmux.conf`).
 2. Add its name to the `PACKAGES` array in [`install.sh`](install.sh).
 3. Run `./install.sh`.
 

@@ -21,7 +21,19 @@ PACKAGES=(
   senpai
   foot
   tmux
+  git
 )
+
+# The git package stows ~/.config/git/config, which git reads before
+# ~/.gitconfig. Make sure ~/.gitconfig exists, so `git config --global` writes
+# a per-host setting there instead of through the symlink into this repo.
+ensure_local_gitconfig() {
+    local target_dir="$1"
+    if [ ! -e "$target_dir/.gitconfig" ]; then
+        : > "$target_dir/.gitconfig"
+        echo "Created empty $target_dir/.gitconfig for per-host git settings"
+    fi
+}
 
 # Function to backup existing files
 backup_existing_files() {
@@ -83,6 +95,7 @@ backup_existing_files "$HOME"
 
 # Stow the packages
 stow -R "${PACKAGES[@]}"
+ensure_local_gitconfig "$HOME"
 
 # Optionally set up for root as well
 if [ "$EUID" -eq 0 ]; then
@@ -90,6 +103,7 @@ if [ "$EUID" -eq 0 ]; then
     echo "Stowing packages into /root ..."
     backup_existing_files "/root"
     stow -R -t /root "${PACKAGES[@]}"
+    ensure_local_gitconfig "/root"
   fi
 else
   echo "To set up for root, run:"

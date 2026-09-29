@@ -1,0 +1,14 @@
+# ~/.config/git/config
+# Git settings shared by every host. Git reads this file first, then
+# ~/.gitconfig, and a later value wins -- so ~/.gitconfig stays a real,
+# per-host file (e.g. trunks' credential helper) that can override anything
+# here. It is deliberately not stowed: install.sh would move a host's existing
+# one into a backup directory.
+#
+# install.sh creates ~/.gitconfig empty if it is missing. Without it,
+# `git config --global` writes to this file instead, through the symlink into
+# the repo, and a dirty checkout stops Ansible updating the dotfiles.
+
+[user]
+	name = Joe Archer
+	email = joe.archer007@gmail.com
