@@ -312,6 +312,86 @@ if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init bash)"
 fi
 
+# FOOT SHELL INTEGRATION
+# Tells foot where each prompt and each command's output starts and ends, and
+# which directory the shell is in. Without it these foot keys do nothing useful:
+#
+#   Ctrl+Shift+n      new window in the same directory      (OSC 7)
+#   Ctrl+Shift+z / x  jump to the previous / next prompt     (OSC 133;A)
+#   Ctrl+Shift+g      copy the last command's output         (OSC 133;C / D)
+#
+# It also sends a desktop notification (OSC 777) when a command that ran for
+# 30 s or more finishes. foot shows it only if that window doesn't have focus
+# (inhibit-when-focused, on by default), so a `sudo dnf update` left running
+# in another window reports back and one you're watching doesn't.
+#
+# Guarded on TERM, so ghostty (which has its own integration at the top of this
+# file), tmux and the console never see these sequences. Over ssh the prompt
+# marks and notifications still work on any host carrying these dotfiles and
+# foot's terminfo; OSC 7 is skipped there, because a remote path means nothing
+# to a local Ctrl+Shift+n.
+#
+# PS1 and PS0 use BEL (\a) as the terminator, like the title sequence in PS1:
+# ST (\e\\) would leave a backslash in front of the next prompt expansion.
+if [[ $TERM == foot* ]]; then
+    _foot_t0=
+    _foot_osc7() {
+        # Percent-encode byte by byte (LC_ALL=C), so non-ASCII paths survive.
+        local LC_ALL=C i c out=
+        for (( i = 0; i < ${#PWD}; i++ )); do
+            c=${PWD:i:1}
+            case $c in
+                [-/:_.!\'\(\)~[:alnum:]]) out+=$c ;;
+                *) printf -v c '%%%02X' "'$c"; out+=$c ;;
+            esac
+        done
+        printf '\e]7;file://%s%s\e\\' "$HOSTNAME" "$out"
+    }
+    _foot_prompt() {
+        # First in PROMPT_COMMAND, so $? is still the command's exit code. It is
+        # handed back unchanged on return, for set_prompt's green/red marker.
+        local ec=$? dur cmd
+        if [ -n "$_foot_t0" ]; then
+            printf '\e]133;D;%s\e\\' "$ec"
+            dur=$(( SECONDS - _foot_t0 ))
+            _foot_t0=
+            if [ "$dur" -ge 30 ]; then
+                # The newest history entry is this command: set_prompt's
+                # `history -n` hasn't pulled in other windows' commands yet.
+                # Not `fc -ln -1`: fc assumes the newest entry is the fc call
+                # itself and skips it, so it would name the command before.
+                # Commands kept out of history (leading space, HISTIGNORE) get
+                # the one before anyway -- rare for anything that runs 30 s.
+                cmd=$(HISTTIMEFORMAT= history 1)
+                [[ $cmd =~ ^\ *[0-9]+\*?\ +(.*)$ ]] && cmd=${BASH_REMATCH[1]}
+                cmd=${cmd%%$'\n'*}
+                cmd=${cmd//[[:cntrl:]]/}
+                cmd=${cmd//;/,}            # ';' would end OSC 777's title field
+                [ "${#cmd}" -gt 60 ] && cmd="${cmd:0:59}…"
+                if [ "$dur" -ge 60 ]; then
+                    dur="$(( dur / 60 )) min $(( dur % 60 )) s"
+                else
+                    dur="$dur s"
+                fi
+                if [ "$ec" -eq 0 ]; then
+                    printf '\e]777;notify;%s;%s\e\\' "${cmd:-Command} finished" "after $dur"
+                else
+                    printf '\e]777;notify;%s;%s\e\\' "${cmd:-Command} failed" "exit $ec after $dur"
+                fi
+            fi
+        fi
+        [ -z "${SSH_CONNECTION:-}" ] && _foot_osc7
+        return "$ec"
+    }
+    PROMPT_COMMAND="_foot_prompt;$PROMPT_COMMAND"
+    PS1='\[\e]133;A\a\]'"$PS1"
+    # PS0 is expanded just before a command runs, and not for an empty line.
+    # The arithmetic inside a zero-length substring records the start time
+    # without printing anything; prompt expansion runs in this shell, so the
+    # assignment sticks.
+    PS0='${_foot_t0:0:$(( _foot_t0 = SECONDS, 0 ))}\e]133;C\a'
+fi
+
 # SSH agent via keychain, for the per-host keys: android16 for Ansible work on
 # popo, roshi_ed25519 for Claude Code's pushes on roshi. Each key exists only on
 # its own host, so every other shell loads nothing. Guarded on both keychain
