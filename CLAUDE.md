@@ -14,6 +14,7 @@ Joe Archer's personal dotfiles, managed with [GNU Stow](https://www.gnu.org/soft
 - `foot/` — stow package for the foot terminal: `.config/foot/foot.ini`. `install.sh` also links `~/.local/share/icons/hicolor/scalable/apps/footclient.svg` to foot's own icon (`link_footclient_icon`): foot's notifications ask for an icon named after the app-id, `footclient`, which no icon theme has. It's a link made by `install.sh`, not a stow file, because stow refuses absolute symlinks
 - `git/` — stow package for git settings shared by every host: `.config/git/config` (commit identity, `init.defaultBranch`, `core.editor`). Not `~/.gitconfig`: that stays a real per-host file (trunks keeps its credential helper there), git reads it after the XDG file so it overrides, and `install.sh` creates it empty if missing so `git config --global` never writes through the symlink into this repo
 - `mpv/` — stow package for the mpv video player: `.config/mpv/mpv.conf`, `input.conf` and `script-opts/osc.conf` are shared by every host; `hosts/<hostname>.conf` holds one machine's renderer and decoder settings (see below)
+- `yt-dlp/` — stow package for yt-dlp: `.config/yt-dlp/config`, which mpv's YouTube playback reads too. It sets `--js-runtimes node`, because YouTube needs a JavaScript runtime and yt-dlp only looks for deno by default
 - `install.sh` — the current installer (stow-based)
 - `check-contrast.py` — verifies foot's ANSI palettes still meet WCAG AAA (see below)
 - `.stowrc` — default stow flags (`--target=$HOME --verbose=2`)

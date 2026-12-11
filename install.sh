@@ -23,6 +23,7 @@ PACKAGES=(
   tmux
   git
   mpv
+  yt-dlp
 )
 
 # The git package stows ~/.config/git/config, which git reads before

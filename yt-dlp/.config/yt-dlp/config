@@ -1,0 +1,7 @@
+# ~/.config/yt-dlp/config: also read when mpv plays a YouTube link.
+#
+# YouTube now needs a JavaScript runtime to solve its player challenges. yt-dlp
+# only looks for deno by default; without one it warns and some formats go
+# missing. Fedora's yt-dlp bundles the solver scripts, so node is all it needs
+# (Fedora: dnf install nodejs).
+--js-runtimes node

@@ -31,6 +31,7 @@ Stow behaviour is pinned in [`.stowrc`](.stowrc):
 | `tmux/` | `~/.config/tmux/` | Config for the [tmux](https://github.com/tmux/tmux) terminal multiplexer (`tmux.conf`) |
 | `git/` | `~/.config/git/` | Git settings shared by every host (`config`): commit identity, default branch `main`, editor `vim`. Per-host settings go in `~/.gitconfig`, which git reads afterwards and which the installer creates empty if missing |
 | `mpv/` | `~/.config/mpv/` | Config for the [mpv](https://mpv.io) video player. Shared by every host: `mpv.conf`, `input.conf` (mouse and extra keys), `script-opts/osc.conf` (control bar). Per host: `hosts/<hostname>.conf` (renderer, decoder), which `mpv.conf` reads through a `host.conf` link the installer makes |
+| `yt-dlp/` | `~/.config/yt-dlp/` | [yt-dlp](https://github.com/yt-dlp/yt-dlp) options (`config`), also used when mpv plays YouTube: node as the JavaScript runtime YouTube now needs. Needs `nodejs` installed |
 
 Supporting files: [`install.sh`](install.sh) (the installer), [`.stowrc`](.stowrc)
 (Stow defaults), and `.gitignore` (keeps editor swap files and machine-local
