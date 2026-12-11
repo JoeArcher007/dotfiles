@@ -22,6 +22,7 @@ PACKAGES=(
   foot
   tmux
   git
+  mpv
 )
 
 # The git package stows ~/.config/git/config, which git reads before
@@ -32,6 +33,20 @@ ensure_local_gitconfig() {
     if [ ! -e "$target_dir/.gitconfig" ]; then
         : > "$target_dir/.gitconfig"
         echo "Created empty $target_dir/.gitconfig for per-host git settings"
+    fi
+}
+
+# The mpv package keeps each machine's GPU tuning in
+# ~/.config/mpv/hosts/<hostname>.conf, and mpv.conf includes ~/.config/mpv/host.conf.
+# That link differs per machine, so it is made here rather than kept in the repo.
+# A host with no file of its own gets no link (mpv then runs on its defaults and
+# warns at startup that host.conf is missing). An existing host.conf is left alone.
+link_mpv_host_conf() {
+    local mpv_dir="$1/.config/mpv"
+    local host="${HOSTNAME%%.*}"
+    if [ -e "$mpv_dir/hosts/$host.conf" ] && [ ! -e "$mpv_dir/host.conf" ] && [ ! -L "$mpv_dir/host.conf" ]; then
+        ln -s "hosts/$host.conf" "$mpv_dir/host.conf"
+        echo "Linked $mpv_dir/host.conf -> hosts/$host.conf"
     fi
 }
 
@@ -96,6 +111,7 @@ backup_existing_files "$HOME"
 # Stow the packages
 stow -R "${PACKAGES[@]}"
 ensure_local_gitconfig "$HOME"
+link_mpv_host_conf "$HOME"
 
 # Optionally set up for root as well
 if [ "$EUID" -eq 0 ]; then
@@ -104,6 +120,7 @@ if [ "$EUID" -eq 0 ]; then
     backup_existing_files "/root"
     stow -R -t /root "${PACKAGES[@]}"
     ensure_local_gitconfig "/root"
+    link_mpv_host_conf "/root"
   fi
 else
   echo "To set up for root, run:"
