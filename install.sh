@@ -50,6 +50,21 @@ link_mpv_host_conf() {
     fi
 }
 
+# foot's desktop notifications ask for an icon named after the window's app-id,
+# and footclient windows are "footclient". foot installs only an icon called
+# "foot", so GNOME shows a missing-image placeholder in every notification.
+# Alias the one name to the other. Not a stow file: stow refuses a package
+# entry that is an absolute symlink.
+link_footclient_icon() {
+    local icon=/usr/share/icons/hicolor/scalable/apps/foot.svg
+    local apps="$1/.local/share/icons/hicolor/scalable/apps"
+    if [ -e "$icon" ] && [ ! -e "$apps/footclient.svg" ] && [ ! -L "$apps/footclient.svg" ]; then
+        mkdir -p "$apps"
+        ln -s "$icon" "$apps/footclient.svg"
+        echo "Linked $apps/footclient.svg -> $icon"
+    fi
+}
+
 # Function to backup existing files
 backup_existing_files() {
     local target_dir="$1"
@@ -112,6 +127,7 @@ backup_existing_files "$HOME"
 stow -R "${PACKAGES[@]}"
 ensure_local_gitconfig "$HOME"
 link_mpv_host_conf "$HOME"
+link_footclient_icon "$HOME"
 
 # Optionally set up for root as well
 if [ "$EUID" -eq 0 ]; then
