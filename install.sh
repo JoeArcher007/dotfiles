@@ -50,6 +50,23 @@ link_mpv_host_conf() {
     fi
 }
 
+# Flatpak mpv (io.mpv.Mpv, as on gohan) reads ~/.var/app/io.mpv.Mpv/config/mpv
+# and never looks in ~/.config/mpv. A per-user override setting MPV_HOME points
+# it at the stowed config, which its sandbox can read (it has host:ro). Resume
+# points, history and cache stay in the sandbox's own writable directories.
+# Skipped as root: a --user override applies to whoever sets it.
+point_mpv_flatpak_at_dotfiles() {
+    [ "$EUID" -ne 0 ] || return 0
+    command -v flatpak >/dev/null 2>&1 || return 0
+    flatpak info io.mpv.Mpv >/dev/null 2>&1 || return 0
+    local want="MPV_HOME=$HOME/.config/mpv" current
+    current="$(flatpak override --user --show io.mpv.Mpv 2>/dev/null || true)"
+    if ! grep -qxF "$want" <<<"$current"; then
+        flatpak override --user --env="$want" io.mpv.Mpv
+        echo "Pointed Flatpak mpv at $HOME/.config/mpv ($want override)"
+    fi
+}
+
 # foot's desktop notifications ask for an icon named after the window's app-id,
 # and footclient windows are "footclient". foot installs only an icon called
 # "foot", so GNOME shows a missing-image placeholder in every notification.
@@ -127,6 +144,7 @@ backup_existing_files "$HOME"
 stow -R "${PACKAGES[@]}"
 ensure_local_gitconfig "$HOME"
 link_mpv_host_conf "$HOME"
+point_mpv_flatpak_at_dotfiles
 link_footclient_icon "$HOME"
 
 # Optionally set up for root as well
