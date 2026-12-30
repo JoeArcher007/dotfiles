@@ -32,6 +32,7 @@ Stow behaviour is pinned in [`.stowrc`](.stowrc):
 | `git/` | `~/.config/git/` | Git settings shared by every host (`config`): commit identity, default branch `main`, editor `vim`. Per-host settings go in `~/.gitconfig`, which git reads afterwards and which the installer creates empty if missing |
 | `mpv/` | `~/.config/mpv/` | Config for the [mpv](https://mpv.io) video player. Shared by every host: `mpv.conf`, `input.conf` (mouse and extra keys), `script-opts/osc.conf` (control bar). Per host: `hosts/<hostname>.conf` (renderer, decoder), which `mpv.conf` reads through a `host.conf` link the installer makes |
 | `yt-dlp/` | `~/.config/yt-dlp/` | [yt-dlp](https://github.com/yt-dlp/yt-dlp) options (`config`), also used when mpv plays YouTube: node as the JavaScript runtime YouTube now needs. Needs `nodejs` installed |
+| `aerc/` | `~/.config/aerc/` | Config for the [aerc](https://aerc-mail.org) mail client: `aerc.conf`, `binds.conf` and `filters/html-80` (HTML mail as 80-column text). Needs `w3m` installed. Accounts are per host: `accounts.conf` isn't in this repo, so create it on each machine |
 
 Supporting files: [`install.sh`](install.sh) (the installer), [`.stowrc`](.stowrc)
 (Stow defaults), and `.gitignore` (keeps editor swap files and machine-local

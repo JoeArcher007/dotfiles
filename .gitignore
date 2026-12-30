@@ -1,2 +1,4 @@
 *.sw?
 .claude/
+# aerc account details (addresses, servers) stay on each machine
+accounts.conf

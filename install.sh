@@ -24,6 +24,7 @@ PACKAGES=(
   git
   mpv
   yt-dlp
+  aerc
 )
 
 # The git package stows ~/.config/git/config, which git reads before

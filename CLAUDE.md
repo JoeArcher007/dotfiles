@@ -15,6 +15,7 @@ Joe Archer's personal dotfiles, managed with [GNU Stow](https://www.gnu.org/soft
 - `git/` — stow package for git settings shared by every host: `.config/git/config` (commit identity, `init.defaultBranch`, `core.editor`). Not `~/.gitconfig`: that stays a real per-host file (trunks keeps its credential helper there), git reads it after the XDG file so it overrides, and `install.sh` creates it empty if missing so `git config --global` never writes through the symlink into this repo
 - `mpv/` — stow package for the mpv video player: `.config/mpv/mpv.conf`, `input.conf` and `script-opts/osc.conf` are shared by every host; `hosts/<hostname>.conf` holds one machine's renderer and decoder settings (see below)
 - `yt-dlp/` — stow package for yt-dlp: `.config/yt-dlp/config`, which mpv's YouTube playback reads too. It sets `--js-runtimes node`, because YouTube needs a JavaScript runtime and yt-dlp only looks for deno by default
+- `aerc/` — stow package for the aerc mail client: `.config/aerc/aerc.conf`, `binds.conf` and `filters/html-80` (HTML mail to 80-column text through w3m, with no network; keep its `-cols` equal to `centered-layout-width` in `aerc.conf`). `~/.config/aerc/accounts.conf` holds the mail accounts: it stays a real per-host file, is gitignored, and must never be committed, because this repo is on GitHub
 - `install.sh` — the current installer (stow-based)
 - `check-contrast.py` — verifies foot's ANSI palettes still meet WCAG AAA (see below)
 - `.stowrc` — default stow flags (`--target=$HOME --verbose=2`)

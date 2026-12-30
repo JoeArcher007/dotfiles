@@ -1,0 +1,9 @@
+#!/usr/bin/sh
+# aerc's html filter, but 80 columns wide (the stock one hardcodes 100).
+# Keep in step with centered-layout-width in aerc.conf.
+# pixel_per_char=8 (default 7) makes the usual 600 px email table fit: 75 columns, not 85.
+# unshare --net: no network, so a rendered email can't phone home.
+exec unshare --map-root-user --net w3m \
+	-I UTF-8 -O UTF-8 -T text/html -s -graph -cols 80 -dump \
+	-o fold_textarea=true -o fold_line=true -o decode_url=true -o display_link=true \
+	-o disable_center=true -o pixel_per_char=8 -o no_cache=true -o use_cookie=false
